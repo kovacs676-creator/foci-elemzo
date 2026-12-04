@@ -763,8 +763,10 @@
       loading: false,
       error: null,
       favorites: loadFavorites(),
-      useMock: localStorage.getItem(STORAGE_KEYS.USE_MOCK) !== "false",
-      workerUrl: localStorage.getItem(STORAGE_KEYS.WORKER_URL) || "",
+      useMock: localStorage.getItem(STORAGE_KEYS.USE_MOCK) === "true",
+      workerUrl:
+        localStorage.getItem(STORAGE_KEYS.WORKER_URL) ||
+        "https://foci-elemzo-worker.kovacs676-ai.workers.dev",
       predictionCache: new Map(),
       oddsCache: new Map(),
       customOdds: { home: "", draw: "", away: "" },
@@ -982,6 +984,10 @@
           const res = await fetch(`${base}/matches/today`);
           if (!res.ok) throw new Error(`Szerverhiba (${res.status}) a napi meccsek lekérésekor.`);
           const json = await res.json();
+          if (json.errors && Object.keys(json.errors).length > 0) {
+            const firstErr = Object.values(json.errors)[0];
+            throw new Error(`API-Football hiba: ${firstErr}`);
+          }
           const mapped = (json.response || []).map((item) => ({
             id: item.fixture.id,
             kickoffUtc: item.fixture.date,
