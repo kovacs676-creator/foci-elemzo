@@ -1088,6 +1088,21 @@
       const bets = bm.bets || [];
       const winnerBet = bets.find((b) => b.id === 1 || b.name === "Match Winner");
       const ouBet = bets.find((b) => b.id === 5 || b.name === "Goals Over/Under");
+      const findBetAcrossBookmakers = (predicate) => {
+        const direct = bets.find(predicate);
+        if (direct) return direct;
+        for (const other of bookmakers) {
+          const found = (other.bets || []).find(predicate);
+          if (found) return found;
+        }
+        return null;
+      };
+      const fhWinnerBet = findBetAcrossBookmakers(
+        (b) => b.id === 13 || b.name === "First Half Winner"
+      );
+      const fhOuBet = findBetAcrossBookmakers(
+        (b) => b.id === 6 || b.name === "Goals Over/Under First Half"
+      );
       const findVal = (bet, name) =>
         toOddNumber(bet?.values?.find((v) => v.value === name)?.odd);
 
@@ -1102,6 +1117,21 @@
         overUnder25: {
           over: findVal(ouBet, "Over 2.5"),
           under: findVal(ouBet, "Under 2.5"),
+        },
+        firstHalf: {
+          winner: {
+            home: findVal(fhWinnerBet, "Home"),
+            draw: findVal(fhWinnerBet, "Draw"),
+            away: findVal(fhWinnerBet, "Away"),
+          },
+          overUnder05: {
+            over: findVal(fhOuBet, "Over 0.5"),
+            under: findVal(fhOuBet, "Under 0.5"),
+          },
+          overUnder15: {
+            over: findVal(fhOuBet, "Over 1.5"),
+            under: findVal(fhOuBet, "Under 1.5"),
+          },
         },
       };
       state.oddsCache.set(fixtureId, odds);
@@ -1467,6 +1497,80 @@
           </div>
         `;
       }
+
+      const fh = odds?.firstHalf;
+      const hasFhWinner = fh?.winner && (fh.winner.home || fh.winner.draw || fh.winner.away);
+      const hasFhOu05 = fh?.overUnder05 && (fh.overUnder05.over || fh.overUnder05.under);
+      const hasFhOu15 = fh?.overUnder15 && (fh.overUnder15.over || fh.overUnder15.under);
+      if (hasFhWinner || hasFhOu05 || hasFhOu15) {
+        html += `
+          <div class="card">
+            <div class="row-between">
+              <div class="section-label">1. félidő szorzói</div>
+              <div class="bookmaker-label">${escapeHtml(odds?.bookmaker || "Bukméker")}</div>
+            </div>
+            ${
+              hasFhWinner
+                ? `
+                  <div class="odds-grid">
+                    <div class="odd-box">
+                      <span class="odd-code">1. fi. 1</span>
+                      <span class="odd-num">${fh.winner.home ? fh.winner.home.toFixed(2) : "-"}</span>
+                    </div>
+                    <div class="odd-box">
+                      <span class="odd-code">1. fi. X</span>
+                      <span class="odd-num">${fh.winner.draw ? fh.winner.draw.toFixed(2) : "-"}</span>
+                    </div>
+                    <div class="odd-box">
+                      <span class="odd-code">1. fi. 2</span>
+                      <span class="odd-num">${fh.winner.away ? fh.winner.away.toFixed(2) : "-"}</span>
+                    </div>
+                  </div>
+                `
+                : ""
+            }
+            ${
+              hasFhOu05
+                ? `
+                  <div style="margin-top:14px;">
+                    <div class="section-label">1. félidő – 0.5 gól</div>
+                    <div class="odds-grid two-col">
+                      <div class="odd-box">
+                        <span class="odd-code">0.5 felett</span>
+                        <span class="odd-num">${fh.overUnder05.over ? fh.overUnder05.over.toFixed(2) : "-"}</span>
+                      </div>
+                      <div class="odd-box">
+                        <span class="odd-code">0.5 alatt</span>
+                        <span class="odd-num">${fh.overUnder05.under ? fh.overUnder05.under.toFixed(2) : "-"}</span>
+                      </div>
+                    </div>
+                  </div>
+                `
+                : ""
+            }
+            ${
+              hasFhOu15
+                ? `
+                  <div style="margin-top:14px;">
+                    <div class="section-label">1. félidő – 1.5 gól</div>
+                    <div class="odds-grid two-col">
+                      <div class="odd-box">
+                        <span class="odd-code">1.5 felett</span>
+                        <span class="odd-num">${fh.overUnder15.over ? fh.overUnder15.over.toFixed(2) : "-"}</span>
+                      </div>
+                      <div class="odd-box">
+                        <span class="odd-code">1.5 alatt</span>
+                        <span class="odd-num">${fh.overUnder15.under ? fh.overUnder15.under.toFixed(2) : "-"}</span>
+                      </div>
+                    </div>
+                  </div>
+                `
+                : ""
+            }
+          </div>
+        `;
+      }
+
 
       if (pred) {
         html += `
