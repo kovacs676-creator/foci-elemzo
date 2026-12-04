@@ -1044,7 +1044,7 @@
       }));
     }
 
-    async function loadTodayLeagues() {
+    async function loadTodayLeagues(forceFresh = false) {
       state.loading = true;
       state.error = null;
       render();
@@ -1057,7 +1057,10 @@
           if (!base) {
             throw new Error("Élő módhoz add meg a Cloudflare Worker URL-t a Beállításokban (⚙).");
           }
-          const res = await fetch(`${base}/matches/today`);
+          const url = forceFresh
+            ? `${base}/matches/today?fresh=1&_t=${Date.now()}`
+            : `${base}/matches/today`;
+          const res = await fetch(url, forceFresh ? { cache: "no-store" } : undefined);
           if (!res.ok) throw new Error(`Szerverhiba (${res.status}) a napi meccsek lekérésekor.`);
           const json = await res.json();
           if (json.errors && Object.keys(json.errors).length > 0) {
@@ -1861,10 +1864,10 @@
       try {
         if (state.view === "match" && state.selectedMatchId) {
           const matchId = state.selectedMatchId;
-          await loadTodayLeagues();
+          await loadTodayLeagues(true);
           await openMatch(matchId);
         } else {
-          await loadTodayLeagues();
+          await loadTodayLeagues(true);
         }
       } finally {
         btn.disabled = false;

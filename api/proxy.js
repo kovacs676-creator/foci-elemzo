@@ -93,7 +93,8 @@ export default async function handler(req, res) {
       hasApiErrors = true;
     }
 
-    if (upstreamRes.ok && !hasApiErrors && ttlSeconds > 0) {
+    const forceFresh = req.query.fresh === "1";
+    if (upstreamRes.ok && !hasApiErrors && ttlSeconds > 0 && !forceFresh) {
       res.setHeader(
         "Cache-Control",
         `public, s-maxage=${ttlSeconds}, stale-while-revalidate=60`
