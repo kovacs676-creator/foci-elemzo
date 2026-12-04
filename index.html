@@ -698,12 +698,28 @@
       </div>
       <div class="header-actions">
         <span id="modeBadge" class="mode-pill mock">Teszt</span>
+        <button id="statsBtn" class="icon-btn" title="Tipp-statisztika" aria-label="Tipp-statisztika">📊</button>
         <button id="refreshBtn" class="icon-btn" title="Frissítés" aria-label="Frissítés">↻</button>
         <button id="settingsBtn" class="icon-btn" title="Beállítások" aria-label="Beállítások">⚙</button>
       </div>
     </header>
 
     <main id="appMain"></main>
+  </div>
+
+  <!-- Tipp-statisztika ablak -->
+  <div id="statsModal" class="modal-backdrop">
+    <div class="modal" style="max-height:86vh; overflow-y:auto;">
+      <div class="row-between">
+        <h2>📊 Tipp-statisztika</h2>
+        <button id="closeStatsBtn" class="icon-btn" aria-label="Bezárás">✕</button>
+      </div>
+      <div id="statsContent"></div>
+      <div class="btn-row" style="margin-top:12px;">
+        <button id="clearStatsBtn" class="btn btn-secondary">Napló törlése</button>
+        <button id="evalPastStatsBtn" class="btn btn-primary">Kiértékelés frissítése</button>
+      </div>
+    </div>
   </div>
 
   <!-- Beállítások ablak -->
@@ -752,7 +768,67 @@
       FAVS: "focitipp_fav_leagues_v1",
       USE_MOCK: "focitipp_use_mock_v1",
       WORKER_URL: "focitipp_worker_url_v1",
+      HISTORY: "focitipp_history_v1",
     };
+
+    const FINISHED_STATUSES = ["FT", "AET", "PEN"];
+
+    function loadTipHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.HISTORY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveTipHistory(list) {
+      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(list));
+    }
+
+    function evaluatePickOutcome(pickCode, homeGoals, awayGoals) {
+      if (homeGoals === null || awayGoals === null || homeGoals === undefined || awayGoals === undefined) {
+        return null;
+      }
+      if (pickCode === "1") return homeGoals > awayGoals ? "won" : "lost";
+      if (pickCode === "X") return homeGoals === awayGoals ? "won" : "lost";
+      if (pickCode === "2") return awayGoals > homeGoals ? "won" : "lost";
+      if (pickCode === "1X") return homeGoals >= awayGoals ? "won" : "lost";
+      if (pickCode === "X2") return awayGoals >= homeGoals ? "won" : "lost";
+      if (pickCode === "12") return homeGoals !== awayGoals ? "won" : "lost";
+      return null;
+    }
+
+    function evaluateTipHistoryFromFixtures(fixtures) {
+      const history = loadTipHistory();
+      if (!history.length || !fixtures.length) return false;
+      const byId = new Map(fixtures.map((f) => [f.id, f]));
+      let changed = false;
+      for (const tip of history) {
+        if (tip.status !== "pending") continue;
+        const m = byId.get(tip.fixtureId);
+        if (!m || !FINISHED_STATUSES.includes(m.status)) continue;
+        const outcome = evaluatePickOutcome(tip.pickCode, m.homeGoals, m.awayGoals);
+        if (outcome) {
+          tip.status = outcome;
+          tip.score = `${m.homeGoals} - ${m.awayGoals}`;
+          changed = true;
+        }
+      }
+      if (changed) saveTipHistory(history);
+      return changed;
+    }
+
+    function recordTip(tip) {
+      const history = loadTipHistory();
+      const idx = history.findIndex((t) => t.fixtureId === tip.fixtureId);
+      if (idx >= 0) {
+        history[idx] = { ...history[idx], ...tip };
+      } else {
+        history.unshift(tip);
+      }
+      saveTipHistory(history.slice(0, 200));
+    }
 
     const state = {
       view: "leagues", // "leagues" | "league" | "match"
@@ -1003,6 +1079,7 @@
               country: item.league.country,
             },
           }));
+          evaluateTipHistoryFromFixtures(mapped);
           state.leagues = groupRemainingMatchesByLeague(mapped);
         }
       } catch (err) {
@@ -1437,6 +1514,31 @@
         html += `<div class="error-msg">${escapeHtml(state.matchDetailError)}</div>`;
       }
 
+      const topPick =
+        bestValue ||
+        [
+          { code: "1", label: `${match.homeTeam} győzelem`, odd: effectiveOdds.home, modelPercent: prediction.percent.home },
+          { code: "X", label: "Döntetlen", odd: effectiveOdds.draw, modelPercent: prediction.percent.draw },
+          { code: "2", label: `${match.awayTeam} győzelem`, odd: effectiveOdds.away, modelPercent: prediction.percent.away },
+        ].sort((a, b) => b.modelPercent - a.modelPercent)[0];
+      const alreadySaved = loadTipHistory().some((t) => t.fixtureId === match.id);
+
+      html += `
+        <div class="card">
+          <div class="row-between" style="gap:10px; flex-wrap:wrap;">
+            <div>
+              <div class="section-label">Tipp-napló & Statisztika</div>
+              <div style="font-size:13px; color:var(--text-muted); margin-top:2px;">
+                Ajánlott követés: <strong style="color:var(--text);">${escapeHtml(topPick.code)} – ${escapeHtml(topPick.label)}</strong>${topPick.odd ? ` (@ ${topPick.odd.toFixed(2)})` : ""}
+              </div>
+            </div>
+            <button id="saveTipBtn" class="btn ${alreadySaved ? "btn-secondary" : "btn-primary"}" style="padding:8px 12px; font-size:13px;">
+              ${alreadySaved ? "✓ Rögzítve a naplóban" : "📌 Tipp rögzítése"}
+            </button>
+          </div>
+        </div>
+      `;
+
       if (bestValue) {
         html += `
           <div class="value-card">
@@ -1711,6 +1813,26 @@
           }
         });
       };
+      const saveTipBtn = document.getElementById("saveTipBtn");
+      if (saveTipBtn) {
+        saveTipBtn.addEventListener("click", () => {
+          recordTip({
+            fixtureId: match.id,
+            date: String(match.kickoffUtc || new Date().toISOString()).slice(0, 10),
+            league: match.league?.name || "",
+            homeTeam: match.homeTeam,
+            awayTeam: match.awayTeam,
+            pickCode: topPick.code,
+            pickLabel: topPick.label,
+            odd: topPick.odd || null,
+            status: "pending",
+            score: null,
+            savedAt: new Date().toISOString(),
+          });
+          renderMatchDetailView(container);
+        });
+      }
+
       bindOddInput("customOddHome", "home");
       bindOddInput("customOddDraw", "draw");
       bindOddInput("customOddAway", "away");
@@ -1737,6 +1859,131 @@
         openMatch(state.selectedMatchId);
       } else {
         loadTodayLeagues();
+      }
+    });
+
+    const statsModal = document.getElementById("statsModal");
+    const statsContent = document.getElementById("statsContent");
+
+    function renderStatsModal() {
+      const history = loadTipHistory();
+      const settled = history.filter((t) => t.status === "won" || t.status === "lost");
+      const won = settled.filter((t) => t.status === "won").length;
+      const pending = history.filter((t) => t.status === "pending").length;
+      const hitRate = settled.length ? ((won / settled.length) * 100).toFixed(1) : "0.0";
+
+      let profitUnits = 0;
+      let stakedUnits = 0;
+      for (const t of settled) {
+        if (t.odd && t.odd > 1) {
+          stakedUnits += 1;
+          profitUnits += t.status === "won" ? t.odd - 1 : -1;
+        }
+      }
+      const roi = stakedUnits ? ((profitUnits / stakedUnits) * 100).toFixed(1) : "0.0";
+      const profitSign = profitUnits >= 0 ? "+" : "";
+
+      let html = `
+        <div class="odds-grid" style="margin-bottom:14px;">
+          <div class="odd-box">
+            <span class="odd-code">Találati arány</span>
+            <span class="odd-num">${hitRate}%</span>
+            <span class="edge-small" style="color:var(--text-muted);">${won} / ${settled.length}</span>
+          </div>
+          <div class="odd-box">
+            <span class="odd-code">ROI (1 egység)</span>
+            <span class="odd-num" style="color:${profitUnits >= 0 ? "#22C55E" : "#EF4444"};">${profitSign}${roi}%</span>
+            <span class="edge-small" style="color:var(--text-muted);">${profitSign}${profitUnits.toFixed(2)} u</span>
+          </div>
+          <div class="odd-box">
+            <span class="odd-code">Függőben</span>
+            <span class="odd-num">${pending}</span>
+            <span class="edge-small" style="color:var(--text-muted);">Össz: ${history.length}</span>
+          </div>
+        </div>
+      `;
+
+      if (!history.length) {
+        html += `<p class="help-text">Még nincs rögzített tipp. Nyiss meg egy mérkőzést, és kattints a <strong>📌 Tipp rögzítése</strong> gombra — a lezárult meccseket az app automatikusan kiértékeli!</p>`;
+      } else {
+        html += `<div style="display:flex; flex-direction:column; gap:8px;">`;
+        for (const t of history.slice(0, 30)) {
+          const badge =
+            t.status === "won"
+              ? `<span style="color:#22C55E; font-weight:700;">✅ Nyert</span>`
+              : t.status === "lost"
+              ? `<span style="color:#EF4444; font-weight:700;">❌ Vesztett</span>`
+              : `<span style="color:#F59E0B; font-weight:700;">⏳ Függőben</span>`;
+          html += `
+            <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:13px;">
+              <div class="row-between">
+                <strong>${escapeHtml(t.homeTeam)} – ${escapeHtml(t.awayTeam)}</strong>
+                ${badge}
+              </div>
+              <div class="row-between" style="margin-top:4px; color:var(--text-muted); font-size:12px;">
+                <span>${escapeHtml(t.date)} · Tipp: <strong style="color:var(--text);">${escapeHtml(t.pickCode)}</strong>${t.odd ? ` @ ${Number(t.odd).toFixed(2)}` : ""}</span>
+                <span>${t.score ? `Végeredmény: ${escapeHtml(t.score)}` : escapeHtml(t.league || "")}</span>
+              </div>
+            </div>
+          `;
+        }
+        html += `</div>`;
+      }
+
+      statsContent.innerHTML = html;
+    }
+
+    function openStats() {
+      renderStatsModal();
+      statsModal.classList.add("open");
+    }
+
+    function closeStats() {
+      statsModal.classList.remove("open");
+    }
+
+    document.getElementById("statsBtn").addEventListener("click", openStats);
+    document.getElementById("closeStatsBtn").addEventListener("click", closeStats);
+    statsModal.addEventListener("click", (e) => {
+      if (e.target === statsModal) closeStats();
+    });
+
+    document.getElementById("clearStatsBtn").addEventListener("click", () => {
+      if (confirm("Biztosan törlöd a teljes tipp-naplót?")) {
+        saveTipHistory([]);
+        renderStatsModal();
+      }
+    });
+
+    document.getElementById("evalPastStatsBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("evalPastStatsBtn");
+      const history = loadTipHistory();
+      const pendingDates = [...new Set(history.filter((t) => t.status === "pending" && t.date).map((t) => t.date))];
+      if (!pendingDates.length || state.useMock) {
+        renderStatsModal();
+        return;
+      }
+      const base = state.workerUrl.replace(/\/+$/, "");
+      if (!base) return;
+      btn.disabled = true;
+      btn.textContent = "Kiértékelés...";
+      try {
+        for (const d of pendingDates.slice(0, 3)) {
+          const res = await fetch(`${base}/matches/today?date=${encodeURIComponent(d)}`);
+          if (!res.ok) continue;
+          const json = await res.json();
+          const mapped = (json.response || []).map((item) => ({
+            id: item.fixture.id,
+            status: item.fixture.status.short,
+            homeGoals: item.goals.home,
+            awayGoals: item.goals.away,
+          }));
+          evaluateTipHistoryFromFixtures(mapped);
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Kiértékelés frissítése";
+        renderStatsModal();
       }
     });
 
