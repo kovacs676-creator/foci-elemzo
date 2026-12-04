@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Foci Tipp" />
+  <title>Foci Tipp – Mai meccsek és elemzések</title>
+  <style>
+    :root {
+      --bg: #020617;
+      --surface: #0F172A;
+      --card: #1E293B;
+      --card-hover: #263449;
+      --border: #334155;
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --green: #22C55E;
+      --green-bg: #064E3B;
+      --green-border: #10B981;
+      --red: #EF4444;
+      --red-bg: #DC2626;
+      --blue: #38BDF8;
+      --blue-bar: #3B82F6;
+      --amber: #F59E0B;
+      --amber-light: #FCD34D;
+      --amber-bg: #451A03;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border-left: 1px solid #0F172A;
+      border-right: 1px solid #0F172A;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #1E293B;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .icon-btn {
+      background: #1E293B;
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: var(--card-hover);
+    }
+
+    .header-title {
+      font-size: 17px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .mode-pill {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid;
+    }
+
+    .mode-pill.mock {
+      color: #FCD34D;
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    .mode-pill.live {
+      color: #4ADE80;
+      background: rgba(34, 197, 94, 0.12);
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    main {
+      flex: 1;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 32px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--blue);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-dim);
+    }
+
+    .info-banner {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 2px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 15px;
+      border: 1px solid rgba(51, 65, 85, 0.45);
+    }
+
+    .card.clickable {
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s;
+    }
+
+    .card.clickable:hover {
+      background: var(--card-hover);
+    }
+
+    .card.clickable:active {
+      transform: scale(0.99);
+    }
+
+    .league-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .league-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .star-btn {
+      background: transparent;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: var(--text-dim);
+      padding: 4px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .star-btn.active {
+      color: var(--amber);
+    }
+
+    .country-label {
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      font-weight: 600;
+    }
+
+    .league-name {
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .badge-live {
+      background: var(--red-bg);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 6px;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
+
+    .badge-count {
+      background: var(--border);
+      color: #E2E8F0;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+    }
+
+    .match-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .time-col {
+      width: 52px;
+      flex-shrink: 0;
+      text-align: center;
+    }
+
+    .time-text {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .live-minute {
+      color: var(--red);
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .teams-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .team-name {
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .score-col {
+      min-width: 54px;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      align-items: flex-end;
+    }
+
+    .score-num {
+      color: var(--green);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .tip-link {
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* Match Detail */
+    .match-header-league {
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .match-header-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin-top: 6px;
+      line-height: 1.3;
+    }
+
+    .match-header-meta {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .value-card {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .value-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .value-tag {
+      color: var(--amber-light);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .edge-badge {
+      background: var(--amber);
+      color: #1C1917;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .value-title {
+      color: #FEF3C7;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .value-detail {
+      color: #FDE68A;
+      font-size: 12px;
+    }
+
+    .tip-card {
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .section-label {
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .advice-text {
+      color: #ECFDF5;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .sub-tip {
+      color: #A7F3D0;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bookmaker-label {
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .odds-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .odds-grid.two-col {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .odd-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .odd-box.is-value {
+      border-color: var(--amber);
+      background: #291805;
+    }
+
+    .odd-code {
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .odd-num {
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .edge-small {
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .edge-pos {
+      color: #FBBF24;
+    }
+
+    .edge-neg {
+      color: var(--text-dim);
+    }
+
+    .custom-odd-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 6px;
+      color: var(--text);
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .custom-odd-input:focus {
+      border-color: var(--amber);
+    }
+
+    .prob-bar {
+      display: flex;
+      height: 10px;
+      border-radius: 6px;
+      overflow: hidden;
+      gap: 2px;
+      margin-bottom: 10px;
+    }
+
+    .bar-home { background: var(--green); }
+    .bar-draw { background: var(--text-muted); }
+    .bar-away { background: var(--blue-bar); }
+
+    .pct-text {
+      color: #E2E8F0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .form-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #CBD5E1;
+      margin-top: 6px;
+    }
+
+    .form-pills {
+      display: flex;
+      gap: 4px;
+    }
+
+    .fp {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .fp.W { background: #166534; color: #BBF7D0; }
+    .fp.D { background: #475569; color: #E2E8F0; }
+    .fp.L { background: #7F1D1D; color: #FECACA; }
+
+    .disclaimer {
+      color: var(--text-dim);
+      font-size: 11px;
+      text-align: center;
+      line-height: 1.45;
+      margin-top: 6px;
+      padding: 0 8px;
+    }
+
+    .center-msg {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 40px 16px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .error-msg {
+      background: rgba(220, 38, 38, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #FCA5A5;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid #1E293B;
+      border-top-color: var(--green);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 36px auto;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal h2 {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .field-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      padding: 12px 14px;
+      border-radius: 10px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: #052E16;
+    }
+
+    .btn-secondary {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .help-text {
+      font-size: 12px;
+      color: var(--text-dim);
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="header-left">
+        <button id="backBtn" class="icon-btn" style="display:none" aria-label="Vissza">←</button>
+        <div id="headerTitle" class="header-title">Mai aktív bajnokságok</div>
+      </div>
+      <div class="header-actions">
+        <span id="modeBadge" class="mode-pill mock">Teszt</span>
+        <button id="refreshBtn" class="icon-btn" title="Frissítés" aria-label="Frissítés">↻</button>
+        <button id="settingsBtn" class="icon-btn" title="Beállítások" aria-label="Beállítások">⚙</button>
+      </div>
+    </header>
+
+    <main id="appMain"></main>
+  </div>
+
+  <!-- Beállítások ablak -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="row-between">
+        <h2>Adatforrás beállítása</h2>
+        <button id="closeModalBtn" class="icon-btn" aria-label="Bezárás">✕</button>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <div style="font-weight:700; font-size:14px;">Teszt mód (beépített adatok)</div>
+          <div style="font-size:12px; color:var(--text-muted);">API-kulcs nélkül is azonnal kipróbálható</div>
+        </div>
+        <input id="mockToggle" type="checkbox" style="width:20px; height:20px; accent-color:#22C55E;" />
+      </div>
+
+      <div>
+        <label class="field-label" for="workerUrlInput">Cloudflare Worker Proxy URL (élő módhoz)</label>
+        <input
+          id="workerUrlInput"
+          class="search-input"
+          type="url"
+          placeholder="https://foci-tipp-api.felhasznalo.workers.dev"
+        />
+      </div>
+
+      <p class="help-text">
+        Élő adatokhoz kapcsold ki a Teszt módot, és add meg a saját Cloudflare Worker címedet. A beállítás helyben, a böngésződben mentődik.
+      </p>
+
+      <div class="btn-row">
+        <button id="cancelSettingsBtn" class="btn btn-secondary">Mégse</button>
+        <button id="saveSettingsBtn" class="btn btn-primary">Mentés</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ACTIVE_STATUSES = ["NS", "1H", "HT", "2H", "ET", "P"];
+    const LIVE_STATUSES = ["1H", "HT", "2H", "ET", "P"];
+    const VALUE_BET_MIN_EDGE = 5;
+
+    const STORAGE_KEYS = {
+      FAVS: "focitipp_fav_leagues_v1",
+      USE_MOCK: "focitipp_use_mock_v1",
+      WORKER_URL: "focitipp_worker_url_v1",
+    };
+
+    const state = {
+      view: "leagues", // "leagues" | "league" | "match"
+      selectedLeagueId: null,
+      selectedMatchId: null,
+      search: "",
+      leagues: [],
+      loading: false,
+      error: null,
+      favorites: loadFavorites(),
+      useMock: localStorage.getItem(STORAGE_KEYS.USE_MOCK) !== "false",
+      workerUrl: localStorage.getItem(STORAGE_KEYS.WORKER_URL) || "",
+      predictionCache: new Map(),
+      oddsCache: new Map(),
+      customOdds: { home: "", draw: "", away: "" },
+    };
+
+    function loadFavorites() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.FAVS);
+        return raw ? JSON.parse(raw) : [271, 39];
+      } catch {
+        return [271, 39];
+      }
+    }
+
+    function saveFavorites() {
+      localStorage.setItem(STORAGE_KEYS.FAVS, JSON.stringify(state.favorites));
+    }
+
+    function toggleFavorite(leagueId, event) {
+      event.stopPropagation();
+      if (state.favorites.includes(leagueId)) {
+        state.favorites = state.favorites.filter((id) => id !== leagueId);
+      } else {
+        state.favorites.push(leagueId);
+      }
+      saveFavorites();
+      render();
+    }
+
+    function isLive(status) {
+      return LIVE_STATUSES.includes(status);
+    }
+
+    function formatLocalTime(iso) {
+      return new Date(iso).toLocaleTimeString("hu-HU", {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // --- TESZTADATOK ---
+    function getMockMatches() {
+      const now = Date.now();
+      return [
+        {
+          id: 101,
+          kickoffUtc: new Date(now - 38 * 60000).toISOString(),
+          status: "1H",
+          elapsed: 38,
+          homeTeam: "Ferencváros",
+          awayTeam: "Puskás Akadémia",
+          homeGoals: 1,
+          awayGoals: 0,
+          league: { id: 271, name: "NB I", country: "Hungary" },
+        },
+        {
+          id: 102,
+          kickoffUtc: new Date(now + 85 * 60000).toISOString(),
+          status: "NS",
+          elapsed: null,
+          homeTeam: "Újpest",
+          awayTeam: "Debrecen",
+          homeGoals: null,
+          awayGoals: null,
+          league: { id: 271, name: "NB I", country: "Hungary" },
+        },
+        {
+          id: 201,
+          kickoffUtc: new Date(now + 115 * 60000).toISOString(),
+          status: "NS",
+          elapsed: null,
+          homeTeam: "Arsenal",
+          awayTeam: "Liverpool",
+          homeGoals: null,
+          awayGoals: null,
+          league: { id: 39, name: "Premier League", country: "England" },
+        },
+        {
+          id: 202,
+          kickoffUtc: new Date(now - 190 * 60000).toISOString(),
+          status: "FT", // Lezárult -> automatikusan kiszűrve!
+          elapsed: 90,
+          homeTeam: "Chelsea",
+          awayTeam: "Everton",
+          homeGoals: 2,
+          awayGoals: 1,
+          league: { id: 39, name: "Premier League", country: "England" },
+        },
+        {
+          id: 301,
+          kickoffUtc: new Date(now + 180 * 60000).toISOString(),
+          status: "NS",
+          elapsed: null,
+          homeTeam: "Real Madrid",
+          awayTeam: "Atlético Madrid",
+          homeGoals: null,
+          awayGoals: null,
+          league: { id: 140, name: "La Liga", country: "Spain" },
+        },
+        {
+          id: 401,
+          kickoffUtc: new Date(now - 240 * 60000).toISOString(),
+          status: "FT", // Teljes liga lezárult -> meg sem jelenik!
+          elapsed: 90,
+          homeTeam: "Bayern München",
+          awayTeam: "Dortmund",
+          homeGoals: 3,
+          awayGoals: 2,
+          league: { id: 78, name: "Bundesliga", country: "Germany" },
+        },
+      ];
+    }
+
+    const MOCK_PREDICTIONS = {
+      101: {
+        fixtureId: 101,
+        advice: "Kettős esély: Ferencváros vagy Döntetlen, 1.5 gól felett",
+        underOver: "+1.5 gól",
+        percent: { home: 55, draw: 25, away: 20 },
+        formComparison: { home: "76%", away: "61%" },
+        recentForm: { home: ["W", "W", "D", "W", "W"], away: ["W", "D", "L", "W", "D"] },
+      },
+      102: {
+        fixtureId: 102,
+        advice: "Kettős esély: Újpest vagy Döntetlen (1X)",
+        underOver: "+1.5 gól",
+        percent: { home: 45, draw: 35, away: 20 },
+        formComparison: { home: "64%", away: "55%" },
+        recentForm: { home: ["W", "D", "W", "L", "D"], away: ["L", "W", "D", "L", "W"] },
+      },
+      201: {
+        fixtureId: 201,
+        advice: "Mindkét csapat szerez gólt vagy 2.5 gól felett",
+        underOver: "+2.5 gól",
+        percent: { home: 40, draw: 30, away: 30 },
+        formComparison: { home: "72%", away: "74%" },
+        recentForm: { home: ["W", "W", "D", "W", "L"], away: ["W", "W", "W", "D", "W"] },
+      },
+      301: {
+        fixtureId: 301,
+        advice: "Real Madrid győzelem vagy Döntetlen (1X)",
+        underOver: "-3.5 gól",
+        percent: { home: 50, draw: 30, away: 20 },
+        formComparison: { home: "78%", away: "66%" },
+        recentForm: { home: ["W", "W", "W", "D", "W"], away: ["W", "D", "W", "W", "L"] },
+      },
+    };
+
+    const MOCK_ODDS = {
+      101: {
+        fixtureId: 101,
+        bookmaker: "Bet365 (Teszt)",
+        matchWinner: { home: 1.95, draw: 3.5, away: 4.1 },
+        overUnder25: { over: 1.85, under: 1.95 },
+      },
+      102: {
+        fixtureId: 102,
+        bookmaker: "Bet365 (Teszt)",
+        matchWinner: { home: 2.25, draw: 3.25, away: 3.15 },
+        overUnder25: { over: 1.9, under: 1.9 },
+      },
+      201: {
+        fixtureId: 201,
+        bookmaker: "Bet365 (Teszt)",
+        matchWinner: { home: 2.35, draw: 3.6, away: 2.95 },
+        overUnder25: { over: 1.72, under: 2.1 },
+      },
+      301: {
+        fixtureId: 301,
+        bookmaker: "Bet365 (Teszt)",
+        matchWinner: { home: 2.15, draw: 3.3, away: 3.5 },
+        overUnder25: { over: 1.88, under: 1.92 },
+      },
+    };
+
+    // --- ADATFELDOLGOZÁS ÉS API ---
+    function groupRemainingMatchesByLeague(matches) {
+      const map = new Map();
+      for (const m of matches) {
+        if (!ACTIVE_STATUSES.includes(m.status)) continue;
+        if (!map.has(m.league.id)) {
+          map.set(m.league.id, { ...m.league, matches: [] });
+        }
+        map.get(m.league.id).matches.push(m);
+      }
+      return Array.from(map.values()).map((g) => ({
+        ...g,
+        matches: g.matches.sort(
+          (a, b) => new Date(a.kickoffUtc).getTime() - new Date(b.kickoffUtc).getTime()
+        ),
+      }));
+    }
+
+    async function loadTodayLeagues() {
+      state.loading = true;
+      state.error = null;
+      render();
+
+      try {
+        if (state.useMock) {
+          state.leagues = groupRemainingMatchesByLeague(getMockMatches());
+        } else {
+          const base = state.workerUrl.replace(/\/+$/, "");
+          if (!base) {
+            throw new Error("Élő módhoz add meg a Cloudflare Worker URL-t a Beállításokban (⚙).");
+          }
+          const res = await fetch(`${base}/matches/today`);
+          if (!res.ok) throw new Error(`Szerverhiba (${res.status}) a napi meccsek lekérésekor.`);
+          const json = await res.json();
+          const mapped = (json.response || []).map((item) => ({
+            id: item.fixture.id,
+            kickoffUtc: item.fixture.date,
+            status: item.fixture.status.short,
+            elapsed: item.fixture.status.elapsed,
+            homeTeam: item.teams.home.name,
+            awayTeam: item.teams.away.name,
+            homeGoals: item.goals.home,
+            awayGoals: item.goals.away,
+            league: {
+              id: item.league.id,
+              name: item.league.name,
+              country: item.league.country,
+            },
+          }));
+          state.leagues = groupRemainingMatchesByLeague(mapped);
+        }
+      } catch (err) {
+        state.error = err.message || "Nem sikerült betölteni a mérkőzéseket.";
+        state.leagues = [];
+      } finally {
+        state.loading = false;
+        render();
+      }
+    }
+
+    function toOddNumber(raw) {
+      if (raw === null || raw === undefined || raw === "") return null;
+      const n = parseFloat(String(raw).replace(",", "."));
+      return Number.isFinite(n) && n > 1 ? n : null;
+    }
+
+    async function fetchMatchPrediction(fixtureId) {
+      if (state.predictionCache.has(fixtureId)) {
+        return state.predictionCache.get(fixtureId);
+      }
+      if (state.useMock) {
+        const mock = MOCK_PREDICTIONS[fixtureId] || {
+          fixtureId,
+          advice: "Kettős esély: Hazai vagy Döntetlen (1X)",
+          underOver: "+1.5 gól",
+          percent: { home: 45, draw: 35, away: 20 },
+          formComparison: { home: "65%", away: "55%" },
+        };
+        state.predictionCache.set(fixtureId, mock);
+        return mock;
+      }
+
+      const base = state.workerUrl.replace(/\/+$/, "");
+      const res = await fetch(`${base}/predictions?fixture=${fixtureId}`);
+      if (!res.ok) throw new Error("Nem sikerült lekérni a fogadási elemzést.");
+      const json = await res.json();
+      const item = json.response && json.response[0];
+      if (!item) throw new Error("Ehhez a mérkőzéshez még nincs elérhető elemzés.");
+
+      const parsePct = (v) => parseInt(String(v || "0").replace("%", ""), 10) || 0;
+      const prediction = {
+        fixtureId,
+        advice: item.predictions?.advice || "Nincs konkrét javaslat",
+        underOver: item.predictions?.under_over || null,
+        percent: {
+          home: parsePct(item.predictions?.percent?.home),
+          draw: parsePct(item.predictions?.percent?.draw),
+          away: parsePct(item.predictions?.percent?.away),
+        },
+        formComparison: {
+          home: item.comparison?.form?.home || "-",
+          away: item.comparison?.form?.away || "-",
+        },
+      };
+      state.predictionCache.set(fixtureId, prediction);
+      return prediction;
+    }
+
+    async function fetchMatchOdds(fixtureId) {
+      if (state.oddsCache.has(fixtureId)) {
+        return state.oddsCache.get(fixtureId);
+      }
+      if (state.useMock) {
+        const mock = MOCK_ODDS[fixtureId] || null;
+        state.oddsCache.set(fixtureId, mock);
+        return mock;
+      }
+
+      const base = state.workerUrl.replace(/\/+$/, "");
+      const res = await fetch(`${base}/odds?fixture=${fixtureId}`);
+      if (!res.ok) return null;
+      const json = await res.json();
+      const bookmakers = json.response?.[0]?.bookmakers || [];
+      if (!bookmakers.length) {
+        state.oddsCache.set(fixtureId, null);
+        return null;
+      }
+
+      const bm =
+        bookmakers.find((b) => ["Bet365", "Pinnacle", "1xBet"].includes(b.name)) ||
+        bookmakers[0];
+      const bets = bm.bets || [];
+      const winnerBet = bets.find((b) => b.id === 1 || b.name === "Match Winner");
+      const ouBet = bets.find((b) => b.id === 5 || b.name === "Goals Over/Under");
+      const findVal = (bet, name) =>
+        toOddNumber(bet?.values?.find((v) => v.value === name)?.odd);
+
+      const odds = {
+        fixtureId,
+        bookmaker: bm.name || "Bukméker",
+        matchWinner: {
+          home: findVal(winnerBet, "Home"),
+          draw: findVal(winnerBet, "Draw"),
+          away: findVal(winnerBet, "Away"),
+        },
+        overUnder25: {
+          over: findVal(ouBet, "Over 2.5"),
+          under: findVal(ouBet, "Under 2.5"),
+        },
+      };
+      state.oddsCache.set(fixtureId, odds);
+      return odds;
+    }
+
+    function calculateValueBets(prediction, oddsObj, homeTeam, awayTeam) {
+      const candidates = [
+        { code: "1", label: `${homeTeam} győzelem`, odd: oddsObj.home, modelPercent: prediction.percent.home },
+        { code: "X", label: "Döntetlen", odd: oddsObj.draw, modelPercent: prediction.percent.draw },
+        { code: "2", label: `${awayTeam} győzelem`, odd: oddsObj.away, modelPercent: prediction.percent.away },
+      ];
+      return candidates
+        .filter((c) => c.odd !== null && c.odd > 1)
+        .map((c) => {
+          const impliedPercent = Number(((1 / c.odd) * 100).toFixed(1));
+          const edgePercent = Number((((c.modelPercent / 100) * c.odd - 1) * 100).toFixed(1));
+          return {
+            ...c,
+            impliedPercent,
+            edgePercent,
+            isValue: edgePercent >= VALUE_BET_MIN_EDGE,
+          };
+        });
+    }
+
+    // --- NAVIGÁCIÓ ---
+    function openLeague(leagueId) {
+      state.view = "league";
+      state.selectedLeagueId = leagueId;
+      render();
+      window.scrollTo(0, 0);
+    }
+
+    async function openMatch(matchId) {
+      state.view = "match";
+      state.selectedMatchId = matchId;
+      state.customOdds = { home: "", draw: "", away: "" };
+      state.matchDetailLoading = true;
+      state.matchDetailError = null;
+      state.currentPrediction = null;
+      state.currentOdds = null;
+      render();
+      window.scrollTo(0, 0);
+
+      const [predRes, oddsRes] = await Promise.allSettled([
+        fetchMatchPrediction(matchId),
+        fetchMatchOdds(matchId),
+      ]);
+
+      if (state.selectedMatchId !== matchId) return;
+
+      if (predRes.status === "fulfilled") {
+        state.currentPrediction = predRes.value;
+      } else {
+        state.matchDetailError = predRes.reason?.message || "Hiba az elemzés betöltésekor.";
+      }
+
+      if (oddsRes.status === "fulfilled") {
+        state.currentOdds = oddsRes.value;
+      }
+
+      state.matchDetailLoading = false;
+      render();
+    }
+
+    function goBack() {
+      if (state.view === "match") {
+        state.view = "league";
+      } else if (state.view === "league") {
+        state.view = "leagues";
+      }
+      render();
+      window.scrollTo(0, 0);
+    }
+
+    function getSelectedLeague() {
+      return state.leagues.find((l) => l.id === state.selectedLeagueId);
+    }
+
+    function getSelectedMatch() {
+      for (const l of state.leagues) {
+        const found = l.matches.find((m) => m.id === state.selectedMatchId);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    // --- RENDERELÉS ---
+    function renderHeader() {
+      const backBtn = document.getElementById("backBtn");
+      const titleEl = document.getElementById("headerTitle");
+      const modeBadge = document.getElementById("modeBadge");
+
+      modeBadge.textContent = state.useMock ? "Teszt" : "Élő";
+      modeBadge.className = `mode-pill ${state.useMock ? "mock" : "live"}`;
+
+      if (state.view === "leagues") {
+        backBtn.style.display = "none";
+        titleEl.textContent = "Mai aktív bajnokságok";
+      } else if (state.view === "league") {
+        backBtn.style.display = "inline-flex";
+        const league = getSelectedLeague();
+        titleEl.textContent = league ? league.name : "Mérkőzések";
+      } else {
+        backBtn.style.display = "inline-flex";
+        titleEl.textContent = "Fogadási elemzés";
+      }
+    }
+
+    function renderLeaguesView(main) {
+      const q = state.search.trim().toLowerCase();
+      const sorted = [...state.leagues]
+        .filter((l) => !q || l.name.toLowerCase().includes(q) || l.country.toLowerCase().includes(q))
+        .sort((a, b) => {
+          const aFav = state.favorites.includes(a.id) ? 0 : 1;
+          const bFav = state.favorites.includes(b.id) ? 0 : 1;
+          if (aFav !== bFav) return aFav - bFav;
+          const aLive = a.matches.some((m) => isLive(m.status)) ? 0 : 1;
+          const bLive = b.matches.some((m) => isLive(m.status)) ? 0 : 1;
+          if (aLive !== bLive) return aLive - bLive;
+          return a.name.localeCompare(b.name, "hu");
+        });
+
+      const totalMatches = sorted.reduce((sum, l) => sum + l.matches.length, 0);
+
+      main.innerHTML = `
+        <input
+          id="leagueSearchInput"
+          class="search-input"
+          type="search"
+          placeholder="Bajnokság vagy ország keresése..."
+          value="${escapeHtml(state.search)}"
+        />
+        <div class="info-banner">
+          <span>Csak élő és hátralévő mai meccsek</span>
+          <span>${sorted.length} liga · ${totalMatches} meccs</span>
+        </div>
+        ${state.error ? `<div class="error-msg">${escapeHtml(state.error)}</div>` : ""}
+        ${state.loading ? `<div class="spinner"></div>` : ""}
+        <div id="leaguesList" style="display:flex; flex-direction:column; gap:10px;"></div>
+      `;
+
+      const searchInput = document.getElementById("leagueSearchInput");
+      searchInput.addEventListener("input", (e) => {
+        state.search = e.target.value;
+        const cursor = e.target.selectionStart;
+        render();
+        const fresh = document.getElementById("leagueSearchInput");
+        if (fresh) {
+          fresh.focus();
+          fresh.setSelectionRange(cursor, cursor);
+        }
+      });
+
+      if (state.loading) return;
+
+      const listEl = document.getElementById("leaguesList");
+      if (!sorted.length) {
+        listEl.innerHTML = `<div class="center-msg">${
+          state.search
+            ? "Nincs a keresésnek megfelelő mai bajnokság."
+            : "Mára már nincs több hátralévő mérkőzés."
+        }</div>`;
+        return;
+      }
+
+      for (const league of sorted) {
+        const liveCount = league.matches.filter((m) => isLive(m.status)).length;
+        const isFav = state.favorites.includes(league.id);
+
+        const card = document.createElement("div");
+        card.className = "card clickable";
+        card.onclick = () => openLeague(league.id);
+        card.innerHTML = `
+          <div class="league-row">
+            <div class="league-left">
+              <button class="star-btn ${isFav ? "active" : ""}" title="Kedvenc">${isFav ? "★" : "☆"}</button>
+              <div style="min-width:0;">
+                <div class="country-label">${escapeHtml(league.country)}</div>
+                <div class="league-name">${escapeHtml(league.name)}</div>
+              </div>
+            </div>
+            <div class="badges">
+              ${liveCount > 0 ? `<span class="badge-live">${liveCount} ÉLŐ</span>` : ""}
+              <span class="badge-count">${league.matches.length} meccs</span>
+            </div>
+          </div>
+        `;
+        card.querySelector(".star-btn").addEventListener("click", (e) => toggleFavorite(league.id, e));
+        listEl.appendChild(card);
+      }
+    }
+
+    function renderLeagueMatchesView(main) {
+      const league = getSelectedLeague();
+      if (!league) {
+        main.innerHTML = `<div class="center-msg">A bajnokság adatai nem találhatók.</div>`;
+        return;
+      }
+
+      main.innerHTML = `
+        <div class="info-banner">
+          <span>${escapeHtml(league.country)} · helyi idő szerint</span>
+          <span>Koppints egy meccsre a tippért</span>
+        </div>
+        <div id="matchesList" style="display:flex; flex-direction:column; gap:10px;"></div>
+      `;
+
+      const listEl = document.getElementById("matchesList");
+      for (const m of league.matches) {
+        const live = isLive(m.status);
+        const card = document.createElement("div");
+        card.className = "card clickable";
+        card.onclick = () => openMatch(m.id);
+        card.innerHTML = `
+          <div class="match-row">
+            <div class="time-col">
+              ${
+                live
+                  ? `<span class="live-minute">${m.elapsed ?? 0}'</span>`
+                  : `<span class="time-text">${formatLocalTime(m.kickoffUtc)}</span>`
+              }
+            </div>
+            <div class="teams-col">
+              <div class="team-name">${escapeHtml(m.homeTeam)}</div>
+              <div class="team-name">${escapeHtml(m.awayTeam)}</div>
+            </div>
+            <div class="score-col">
+              ${
+                live
+                  ? `<span class="score-num">${m.homeGoals ?? 0}</span><span class="score-num">${m.awayGoals ?? 0}</span>`
+                  : `<span class="tip-link">Tipp →</span>`
+              }
+            </div>
+          </div>
+        `;
+        listEl.appendChild(card);
+      }
+    }
+
+    function renderMatchDetailView(main) {
+      const match = getSelectedMatch();
+      if (!match) {
+        main.innerHTML = `<div class="center-msg">A mérkőzés adatai nem találhatók.</div>`;
+        return;
+      }
+
+      const pred = state.currentPrediction;
+      const odds = state.currentOdds;
+      const live = isLive(match.status);
+
+      const effectiveOdds = {
+        home: toOddNumber(state.customOdds.home) ?? odds?.matchWinner?.home ?? null,
+        draw: toOddNumber(state.customOdds.draw) ?? odds?.matchWinner?.draw ?? null,
+        away: toOddNumber(state.customOdds.away) ?? odds?.matchWinner?.away ?? null,
+      };
+      const hasCustom = Boolean(state.customOdds.home || state.customOdds.draw || state.customOdds.away);
+
+      const evaluations = pred
+        ? calculateValueBets(pred, effectiveOdds, match.homeTeam, match.awayTeam)
+        : [];
+      const bestValue = evaluations
+        .filter((e) => e.isValue)
+        .sort((a, b) => b.edgePercent - a.edgePercent)[0];
+
+      let html = `
+        <div class="card">
+          <div class="match-header-league">${escapeHtml(match.league.country)} · ${escapeHtml(match.league.name)}</div>
+          <div class="match-header-title">${escapeHtml(match.homeTeam)} – ${escapeHtml(match.awayTeam)}</div>
+          <div class="match-header-meta">
+            ${
+              live
+                ? `<span class="badge-live">ÉLŐ ${match.elapsed ?? 0}'</span><strong style="color:var(--green); font-size:15px;">${match.homeGoals ?? 0} – ${match.awayGoals ?? 0}</strong>`
+                : `<span>Kezdés: <strong>${formatLocalTime(match.kickoffUtc)}</strong></span>`
+            }
+          </div>
+        </div>
+      `;
+
+      if (state.matchDetailLoading) {
+        html += `<div class="spinner"></div>`;
+        main.innerHTML = html;
+        return;
+      }
+
+      if (state.matchDetailError) {
+        html += `<div class="error-msg">${escapeHtml(state.matchDetailError)}</div>`;
+      }
+
+      if (bestValue) {
+        html += `
+          <div class="value-card">
+            <div class="value-header">
+              <span class="value-tag">${hasCustom ? "SAJÁT SZORZÓ · VALUE BET" : "VALUE BET JELZÉS"}</span>
+              <span class="edge-badge">+${bestValue.edgePercent}% előny</span>
+            </div>
+            <div class="value-title">${escapeHtml(bestValue.label)} @ ${bestValue.odd.toFixed(2)}</div>
+            <div class="value-detail">
+              Modell esély: ${bestValue.modelPercent}% · Bukmékeri beárazás: ${bestValue.impliedPercent}%
+            </div>
+          </div>
+        `;
+      }
+
+      if (pred) {
+        html += `
+          <div class="tip-card">
+            <div class="section-label" style="color:#A7F3D0;">Ajánlott piac</div>
+            <div class="advice-text">${escapeHtml(pred.advice)}</div>
+            ${pred.underOver ? `<div class="sub-tip">Gólhatár jelzés: ${escapeHtml(pred.underOver)}</div>` : ""}
+          </div>
+        `;
+      }
+
+      if (evaluations.length > 0) {
+        html += `
+          <div class="card">
+            <div class="row-between">
+              <div class="section-label">Bukmékeri szorzók (1X2)</div>
+              <div class="bookmaker-label">${escapeHtml(hasCustom ? "Saját szorzók aktívak" : odds?.bookmaker || "Bukméker")}</div>
+            </div>
+            <div class="odds-grid">
+              ${evaluations
+                .map(
+                  (e) => `
+                  <div class="odd-box ${e.isValue ? "is-value" : ""}">
+                    <span class="odd-code">${e.code}</span>
+                    <span class="odd-num">${e.odd.toFixed(2)}</span>
+                    <span class="edge-small ${e.isValue ? "edge-pos" : "edge-neg"}">
+                      ${e.edgePercent > 0 ? `+${e.edgePercent}%` : `${e.edgePercent}%`}
+                    </span>
+                  </div>
+                `
+                )
+                .join("")}
+            </div>
+            ${
+              odds?.overUnder25 && (odds.overUnder25.over || odds.overUnder25.under)
+                ? `
+                  <div style="margin-top:14px;">
+                    <div class="section-label">2.5 gól határ</div>
+                    <div class="odds-grid two-col">
+                      <div class="odd-box">
+                        <span class="odd-code">2.5 felett</span>
+                        <span class="odd-num">${odds.overUnder25.over ? odds.overUnder25.over.toFixed(2) : "-"}</span>
+                      </div>
+                      <div class="odd-box">
+                        <span class="odd-code">2.5 alatt</span>
+                        <span class="odd-num">${odds.overUnder25.under ? odds.overUnder25.under.toFixed(2) : "-"}</span>
+                      </div>
+                    </div>
+                  </div>
+                `
+                : ""
+            }
+          </div>
+        `;
+      } else {
+        html += `
+          <div class="card" style="color:var(--text-muted); font-size:13px;">
+            Ehhez a mérkőzéshez jelenleg nincs elérhető pre-match szorzó – alább beírhatod saját bukmékered szorzóit a Value Bet ellenőrzéshez.
+          </div>
+        `;
+      }
+
+      if (pred) {
+        html += `
+          <div class="card">
+            <div class="section-label">Saját szorzó tesztelő (1 / X / 2)</div>
+            <div class="odds-grid">
+              <div>
+                <div class="odd-code" style="text-align:center; margin-bottom:4px;">1 (Hazai)</div>
+                <input id="customOddHome" class="custom-odd-input" inputmode="decimal" placeholder="${odds?.matchWinner?.home?.toFixed(2) || "2.10"}" value="${escapeHtml(state.customOdds.home)}" />
+              </div>
+              <div>
+                <div class="odd-code" style="text-align:center; margin-bottom:4px;">X (Dönt.)</div>
+                <input id="customOddDraw" class="custom-odd-input" inputmode="decimal" placeholder="${odds?.matchWinner?.draw?.toFixed(2) || "3.30"}" value="${escapeHtml(state.customOdds.draw)}" />
+              </div>
+              <div>
+                <div class="odd-code" style="text-align:center; margin-bottom:4px;">2 (Vendég)</div>
+                <input id="customOddAway" class="custom-odd-input" inputmode="decimal" placeholder="${odds?.matchWinner?.away?.toFixed(2) || "3.40"}" value="${escapeHtml(state.customOdds.away)}" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-label">Kimeneteli esélyek</div>
+            <div class="prob-bar">
+              <div class="bar-home" style="flex:${pred.percent.home || 1}"></div>
+              <div class="bar-draw" style="flex:${pred.percent.draw || 1}"></div>
+              <div class="bar-away" style="flex:${pred.percent.away || 1}"></div>
+            </div>
+            <div class="row-between">
+              <span class="pct-text">1: ${pred.percent.home}%</span>
+              <span class="pct-text">X: ${pred.percent.draw}%</span>
+              <span class="pct-text">2: ${pred.percent.away}%</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-label">Legutóbbi forma</div>
+            <div class="form-row">
+              <span>${escapeHtml(match.homeTeam)}: <strong>${escapeHtml(pred.formComparison.home)}</strong></span>
+              ${
+                pred.recentForm?.home
+                  ? `<div class="form-pills">${pred.recentForm.home.map((r) => `<span class="fp ${r}">${r}</span>`).join("")}</div>`
+                  : ""
+              }
+            </div>
+            <div class="form-row">
+              <span>${escapeHtml(match.awayTeam)}: <strong>${escapeHtml(pred.formComparison.away)}</strong></span>
+              ${
+                pred.recentForm?.away
+                  ? `<div class="form-pills">${pred.recentForm.away.map((r) => `<span class="fp ${r}">${r}</span>`).join("")}</div>`
+                  : ""
+              }
+            </div>
+          </div>
+        `;
+      }
+
+      html += `
+        <p class="disclaimer">
+          18+ | Az itt megjelenő szorzók, elemzések és Value Bet jelzések statisztikai becslések,
+          kizárólag tájékoztató jellegűek és nem garantálnak nyereményt.
+        </p>
+      `;
+
+      main.innerHTML = html;
+
+      // Saját szorzó inputok bekötése fókuszvesztés nélkül
+      const bindOddInput = (id, key) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener("input", (e) => {
+          state.customOdds[key] = e.target.value;
+          const pos = e.target.selectionStart;
+          render();
+          const refreshed = document.getElementById(id);
+          if (refreshed) {
+            refreshed.focus();
+            refreshed.setSelectionRange(pos, pos);
+          }
+        });
+      };
+      bindOddInput("customOddHome", "home");
+      bindOddInput("customOddDraw", "draw");
+      bindOddInput("customOddAway", "away");
+    }
+
+    function render() {
+      renderHeader();
+      const main = document.getElementById("appMain");
+      if (state.view === "leagues") {
+        renderLeaguesView(main);
+      } else if (state.view === "league") {
+        renderLeagueMatchesView(main);
+      } else {
+        renderMatchDetailView(main);
+      }
+    }
+
+    // --- ESEMÉNYKEZELŐK ---
+    document.getElementById("backBtn").addEventListener("click", goBack);
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      state.predictionCache.clear();
+      state.oddsCache.clear();
+      if (state.view === "match" && state.selectedMatchId) {
+        openMatch(state.selectedMatchId);
+      } else {
+        loadTodayLeagues();
+      }
+    });
+
+    const modal = document.getElementById("settingsModal");
+    const mockToggle = document.getElementById("mockToggle");
+    const workerUrlInput = document.getElementById("workerUrlInput");
+
+    function openSettings() {
+      mockToggle.checked = state.useMock;
+      workerUrlInput.value = state.workerUrl;
+      modal.classList.add("open");
+    }
+
+    function closeSettings() {
+      modal.classList.remove("open");
+    }
+
+    document.getElementById("settingsBtn").addEventListener("click", openSettings);
+    document.getElementById("closeModalBtn").addEventListener("click", closeSettings);
+    document.getElementById("cancelSettingsBtn").addEventListener("click", closeSettings);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeSettings();
+    });
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      state.useMock = mockToggle.checked;
+      state.workerUrl = workerUrlInput.value.trim();
+      localStorage.setItem(STORAGE_KEYS.USE_MOCK, String(state.useMock));
+      localStorage.setItem(STORAGE_KEYS.WORKER_URL, state.workerUrl);
+      state.predictionCache.clear();
+      state.oddsCache.clear();
+      state.view = "leagues";
+      closeSettings();
+      loadTodayLeagues();
+    });
+
+    // Indítás
+    loadTodayLeagues();
+  </script>
+</body>
+</html>
