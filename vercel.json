@@ -1,0 +1,9 @@
+{
+  "rewrites": [
+    { "source": "/health", "destination": "/api/proxy?route=health" },
+    { "source": "/matches/today", "destination": "/api/proxy?route=matches/today" },
+    { "source": "/odds/live", "destination": "/api/proxy?route=odds/live" },
+    { "source": "/odds", "destination": "/api/proxy?route=odds" },
+    { "source": "/predictions", "destination": "/api/proxy?route=predictions" }
+  ]
+}
