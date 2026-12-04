@@ -1103,6 +1103,12 @@
       const fhOuBet = findBetAcrossBookmakers(
         (b) => b.id === 6 || b.name === "Goals Over/Under First Half"
       );
+      const fhDcBet = findBetAcrossBookmakers(
+        (b) => b.id === 20 || b.name === "Double Chance - First Half"
+      );
+      const fhBttsBet = findBetAcrossBookmakers(
+        (b) => b.id === 34 || b.name === "Both Teams Score - First Half"
+      );
       const findVal = (bet, name) =>
         toOddNumber(bet?.values?.find((v) => v.value === name)?.odd);
 
@@ -1124,6 +1130,11 @@
             draw: findVal(fhWinnerBet, "Draw"),
             away: findVal(fhWinnerBet, "Away"),
           },
+          doubleChance: {
+            homeDraw: findVal(fhDcBet, "Home/Draw") ?? findVal(fhDcBet, "1X"),
+            homeAway: findVal(fhDcBet, "Home/Away") ?? findVal(fhDcBet, "12"),
+            drawAway: findVal(fhDcBet, "Draw/Away") ?? findVal(fhDcBet, "X2"),
+          },
           overUnder05: {
             over: findVal(fhOuBet, "Over 0.5"),
             under: findVal(fhOuBet, "Under 0.5"),
@@ -1131,6 +1142,10 @@
           overUnder15: {
             over: findVal(fhOuBet, "Over 1.5"),
             under: findVal(fhOuBet, "Under 1.5"),
+          },
+          btts: {
+            yes: findVal(fhBttsBet, "Yes"),
+            no: findVal(fhBttsBet, "No"),
           },
         },
       };
@@ -1500,9 +1515,11 @@
 
       const fh = odds?.firstHalf;
       const hasFhWinner = fh?.winner && (fh.winner.home || fh.winner.draw || fh.winner.away);
+      const hasFhDc = fh?.doubleChance && (fh.doubleChance.homeDraw || fh.doubleChance.homeAway || fh.doubleChance.drawAway);
       const hasFhOu05 = fh?.overUnder05 && (fh.overUnder05.over || fh.overUnder05.under);
       const hasFhOu15 = fh?.overUnder15 && (fh.overUnder15.over || fh.overUnder15.under);
-      if (hasFhWinner || hasFhOu05 || hasFhOu15) {
+      const hasFhBtts = fh?.btts && (fh.btts.yes || fh.btts.no);
+      if (hasFhWinner || hasFhDc || hasFhOu05 || hasFhOu15 || hasFhBtts) {
         html += `
           <div class="card">
             <div class="row-between">
@@ -1524,6 +1541,29 @@
                     <div class="odd-box">
                       <span class="odd-code">1. fi. 2</span>
                       <span class="odd-num">${fh.winner.away ? fh.winner.away.toFixed(2) : "-"}</span>
+                    </div>
+                  </div>
+                `
+                : ""
+            }
+            ${
+              hasFhDc
+                ? `
+                  <div style="margin-top:14px;">
+                    <div class="section-label">1. félidő – Kettős esély</div>
+                    <div class="odds-grid">
+                      <div class="odd-box">
+                        <span class="odd-code">1X</span>
+                        <span class="odd-num">${fh.doubleChance.homeDraw ? fh.doubleChance.homeDraw.toFixed(2) : "-"}</span>
+                      </div>
+                      <div class="odd-box">
+                        <span class="odd-code">12</span>
+                        <span class="odd-num">${fh.doubleChance.homeAway ? fh.doubleChance.homeAway.toFixed(2) : "-"}</span>
+                      </div>
+                      <div class="odd-box">
+                        <span class="odd-code">X2</span>
+                        <span class="odd-num">${fh.doubleChance.drawAway ? fh.doubleChance.drawAway.toFixed(2) : "-"}</span>
+                      </div>
                     </div>
                   </div>
                 `
@@ -1561,6 +1601,25 @@
                       <div class="odd-box">
                         <span class="odd-code">1.5 alatt</span>
                         <span class="odd-num">${fh.overUnder15.under ? fh.overUnder15.under.toFixed(2) : "-"}</span>
+                      </div>
+                    </div>
+                  </div>
+                `
+                : ""
+            }
+            ${
+              hasFhBtts
+                ? `
+                  <div style="margin-top:14px;">
+                    <div class="section-label">1. félidő – Mindkét csapat szerez gólt (BTTS)</div>
+                    <div class="odds-grid two-col">
+                      <div class="odd-box">
+                        <span class="odd-code">Igen</span>
+                        <span class="odd-num">${fh.btts.yes ? fh.btts.yes.toFixed(2) : "-"}</span>
+                      </div>
+                      <div class="odd-box">
+                        <span class="odd-code">Nem</span>
+                        <span class="odd-num">${fh.btts.no ? fh.btts.no.toFixed(2) : "-"}</span>
                       </div>
                     </div>
                   </div>
