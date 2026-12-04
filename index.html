@@ -1852,13 +1852,23 @@
 
     // --- ESEMÉNYKEZELŐK ---
     document.getElementById("backBtn").addEventListener("click", goBack);
-    document.getElementById("refreshBtn").addEventListener("click", () => {
+    document.getElementById("refreshBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("refreshBtn");
+      btn.disabled = true;
+      btn.style.opacity = "0.5";
       state.predictionCache.clear();
       state.oddsCache.clear();
-      if (state.view === "match" && state.selectedMatchId) {
-        openMatch(state.selectedMatchId);
-      } else {
-        loadTodayLeagues();
+      try {
+        if (state.view === "match" && state.selectedMatchId) {
+          const matchId = state.selectedMatchId;
+          await loadTodayLeagues();
+          await openMatch(matchId);
+        } else {
+          await loadTodayLeagues();
+        }
+      } finally {
+        btn.disabled = false;
+        btn.style.opacity = "";
       }
     });
 
